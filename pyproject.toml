@@ -1,0 +1,16 @@
+[project]
+name = "regsim"
+version = "0.1.0"
+description = "Simulations of cell-level registration between ex vivo sections/slabs and in vivo imaging volumes"
+authors = [
+    {name = "Fangming Xie", email = "fmxie1993@gmail.com"}
+]
+requires-python = ">=3.10"
+dependencies = []
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
