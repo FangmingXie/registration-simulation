@@ -1,6 +1,6 @@
 """Write a simulated dataset as an EASI-PASS run directory (images, masks, landmarks, manifest).
 
-EASI-PASS registers a 2D "2P plane" into a 3D "HCR volume". Three role assignments (plan/03, Part B):
+EASI-PASS registers a 2D "2P plane" into a 3D "HCR volume". Three role assignments (plan/oldplan/03.full_easipass_plan.md, Part B):
   slab        : in vivo functional plane -> ex vivo thick slab
   thin_native : in vivo functional plane -> ex vivo thin section rendered as a shallow volume
   thin_swap   : ex vivo thin section (2D) -> in vivo structural stack

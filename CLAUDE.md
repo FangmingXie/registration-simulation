@@ -3,7 +3,8 @@
 Simulations to decide how to register cells between ex vivo tissue (thin sections or thick expanded slabs, FISH) and
 in vivo two-photon volumes: label sparsity, section thickness, warp model, assignment and confidence calibration.
 Hub page (ideas, literature, log): `research-hub/projects/registration-simulation/`.
-Starting point: `plan/00.preplan.md` (pre-plan, to be refined into numbered plans).
+Current guidance: `plan/03.trufact_guidance_plan.md` (priorities after rereading TRU-FACT). Superseded plans, including the
+pre-plan `plan/oldplan/00.preplan.md`, are in `plan/oldplan/`.
 
 ## Repository Structure
 
@@ -16,7 +17,7 @@ registration-simulation/
 ├── local_data/            # local/large data (gitignored)
 │   ├── res/                  # results (computed data - csv, parquet, npz, etc)
 │   └── fig/                  # visualization (png, html, etc)
-├── plan/                  # plans; 00.preplan.md, then NN.<name>_plan.md
+├── plan/                  # current plans, NN.<name>_plan.md; superseded ones in plan/oldplan/
 ├── report/                # implementation and results write-ups, NN.<name>_report.md matching the plan number
 ├── scripts/               # standalone scripts, one per experiment, NN.<name>.py
 │   └── common.py          # shared utilities for scripts

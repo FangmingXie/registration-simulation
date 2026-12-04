@@ -1,6 +1,6 @@
 """Phase 1, Q1: how parallel must the cut be? Full EASI-PASS under section tilt and z offset.
 
-Plan: plan/03.full_easipass_plan.md, step 3. Defaults otherwise (5 um smooth deformation, mRNA readout, 18 landmarks
+Plan: plan/oldplan/03.full_easipass_plan.md, step 3. Defaults otherwise (5 um smooth deformation, mRNA readout, 18 landmarks
 with click noise). Per condition x seed: simulate, write the run, run EASI-PASS, score against ground truth.
 Each finished run leaves result.json + cells.csv in its directory, so an interrupted sweep resumes.
 """

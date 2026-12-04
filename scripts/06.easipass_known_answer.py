@@ -1,6 +1,6 @@
 """Phase 1 step 2: known-answer EASI-PASS runs (gate before the sweeps).
 
-Plan: plan/03.full_easipass_plan.md, step 2. No tilt, no deformation, no noise or readout errors, 18 noise-free
+Plan: plan/oldplan/03.full_easipass_plan.md, step 2. No tilt, no deformation, no noise or readout errors, 18 noise-free
 landmarks. Pass: Soma-print confident precision >= 0.99 and IoU precision >= 0.95, each with >= 100 calls.
 Records wall time and peak RAM per run to size the sweeps.
 """

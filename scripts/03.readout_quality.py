@@ -1,6 +1,6 @@
 """Phase 0b, Q4: how good must the ex vivo GCaMP readout be? Transform given (residual: small).
 
-Plan: plan/02.matching_only_plan.md. Sweep (a): GCaMP-call sensitivity x false-positive rate; the point
+Plan: plan/oldplan/02.matching_only_plan.md. Sweep (a): GCaMP-call sensitivity x false-positive rate; the point
 sensitivity = FP = 1 is the no-readout baseline (every DAPI nucleus is a candidate). Sweep (b): in vivo detection x
 soma-nucleus centroid offset, at the mRNA readout set.
 """

@@ -1,6 +1,6 @@
 """Phase 0b, Q7: is a sparse red reporter valid ground truth when matched by eye?
 
-Plan: plan/02.matching_only_plan.md. 'Human proxy': each in vivo reporter cell takes the nearest ex vivo reporter cell
+Plan: plan/oldplan/02.matching_only_plan.md. 'Human proxy': each in vivo reporter cell takes the nearest ex vivo reporter cell
 within HUMAN_CAP_UM, after the true global transform plus a residual error. Readout: proxy error rate and the
 nearest / second-nearest margin vs reporter density.
 """

@@ -1,6 +1,6 @@
 """Phase 0b, Q5: are per-cell confidences calibrated? Reads the call tables of scripts 02 and 03.
 
-Plan: plan/02.matching_only_plan.md. Soma-print nominal confidence = 1 - LR (a lower bound on P(correct) if the port's
+Plan: plan/oldplan/02.matching_only_plan.md. Soma-print nominal confidence = 1 - LR (a lower bound on P(correct) if the port's
 LR = p_null / p_mixture; my read, see the plan). The gate LR < 0.05 therefore claims <= 5% wrong calls.
 Mutual NN has no score: its error rate is read against ex vivo spacing / deformation.
 """

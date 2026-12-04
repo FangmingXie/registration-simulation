@@ -13,8 +13,8 @@ Key questions (details in the pre-plan):
 - Which QC metrics predict errors?
 - Thin sections or a thick slab?
 
-- Pre-plan: [`plan/00.preplan.md`](plan/00.preplan.md)
-- Executable plan: [`plan/01.executable_plan.md`](plan/01.executable_plan.md); Phase 0b plan: [`plan/02.matching_only_plan.md`](plan/02.matching_only_plan.md); reports:
+- Pre-plan: [`plan/oldplan/00.preplan.md`](plan/oldplan/00.preplan.md)
+- Executable plan: [`plan/oldplan/01.executable_plan.md`](plan/oldplan/01.executable_plan.md); Phase 0b plan: [`plan/oldplan/02.matching_only_plan.md`](plan/oldplan/02.matching_only_plan.md); reports:
   [`report/01.phase0_report.md`](report/01.phase0_report.md), [`report/02.matching_only_report.md`](report/02.matching_only_report.md)
 - Hub page (ideas, literature, log): `research-hub/projects/registration-simulation/`
 

@@ -1,6 +1,6 @@
 """Phase 0 tool check: the EASI-PASS Soma-print port imports and gives the known answer on noiseless simulated data.
 
-Acceptance (plan/01.executable_plan.md, 0.4): check 3 for Soma-print (precision = recall = 1 with the true transform and
+Acceptance (plan/oldplan/01.executable_plan.md, 0.4): check 3 for Soma-print (precision = recall = 1 with the true transform and
 no noise) and check 6 (the recomputed LR reproduces the port's confident set; run_somaprint raises otherwise).
 """
 import time

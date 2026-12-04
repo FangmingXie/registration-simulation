@@ -1,6 +1,6 @@
 """Phase 0b, Q3 (matching part): GCaMP density x local deformation x residual global error, transform given.
 
-Plan: plan/02.matching_only_plan.md. One task = condition x seed; methods: mutual NN, Hungarian, Soma-print.
+Plan: plan/oldplan/02.matching_only_plan.md. One task = condition x seed; methods: mutual NN, Hungarian, Soma-print.
 """
 import itertools
 import time

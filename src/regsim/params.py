@@ -63,7 +63,7 @@ DEFAULTS = dict(
     # No paper reports it in um. Our estimate from the EASI-PASS JS078 demo (one dataset, expanded slab): the
     # pipeline's fitted correction field after removing its best affine has a lateral RMS of 5.7 um pre-expansion
     # (median 3.9, p95 11.7 um); its 18 manual landmarks deviate from their best 2D affine by 12 um RMS (includes
-    # click error). Estimates of the pipeline, not ground truth. See `plan/03.full_easipass_plan.md`.
+    # click error). Estimates of the pipeline, not ground truth. See `plan/oldplan/03.full_easipass_plan.md`.
     SMOOTH_DEFORM_RMS_UM=5.0,
     # Same demo field: autocorrelation falls to 0.5 at ~160 um (this field's 0.5 point is at ~0.83 x length here, so
     # length ~190 um). Its finest tiles are ~33 um, so shorter scales are not resolved. 100 um is kept as the harsher

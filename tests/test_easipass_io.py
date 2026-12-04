@@ -1,4 +1,4 @@
-"""Phase 1 step 1: the EASI-PASS writer (plan/03.full_easipass_plan.md), checked without running EASI-PASS.
+"""Phase 1 step 1: the EASI-PASS writer (plan/oldplan/03.full_easipass_plan.md), checked without running EASI-PASS.
 
 1. Rendered label centroids match the point tables (< 0.5 px) for isolated, unclipped cells.
 2. With every noise source off, landmarks satisfy the true global transform to < 0.1 um.

@@ -1,4 +1,4 @@
-"""Phase 0 acceptance checks for the simulator, metrics and baselines (plan/01.executable_plan.md, 0.4)."""
+"""Phase 0 acceptance checks for the simulator, metrics and baselines (plan/oldplan/01.executable_plan.md, 0.4)."""
 import numpy as np
 import pytest
 from scipy.spatial import cKDTree
