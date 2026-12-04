@@ -15,7 +15,7 @@ from regsim.experiment import RESIDUALS, pooled, run_matching_task, run_tasks  #
 from regsim.params import DEFAULTS  # noqa: E402
 
 SEEDS = list(range(10))
-GCAMP_DENSITY_PER_MM3 = [2e3, 5e3, 1e4, 2e4, 4e4, 6.4e4, 9.2e4]   # 9.2e4 = all neurons GCaMP+
+GCAMP_DENSITY_PER_MM3 = [2e3, 5e3, 1e4, 2e4, 4e4, 7e4, 9.8e4, 1.4e5]   # 9.8e4 = default (70%); 1.4e5 = all neurons
 DEFORM_TYPES = ['smooth', 'vessel']
 DEFORM_AMPLITUDE_UM = [0.0, 2.0, 5.0, 10.0, 15.0]   # smooth: RMS; vessel: radial displacement at the wall
 RESIDUAL_LEVELS = list(RESIDUALS)
