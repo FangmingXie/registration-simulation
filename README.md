@@ -14,11 +14,11 @@ Key questions (details in the pre-plan):
 - Thin sections or a thick slab?
 
 - Pre-plan: [`plan/00.preplan.md`](plan/00.preplan.md)
-- Executable plan: [`plan/01.executable_plan.md`](plan/01.executable_plan.md); Phase 0 report:
-  [`report/01.phase0_report.md`](report/01.phase0_report.md)
+- Executable plan: [`plan/01.executable_plan.md`](plan/01.executable_plan.md); Phase 0b plan: [`plan/02.matching_only_plan.md`](plan/02.matching_only_plan.md); reports:
+  [`report/01.phase0_report.md`](report/01.phase0_report.md), [`report/02.matching_only_report.md`](report/02.matching_only_report.md)
 - Hub page (ideas, literature, log): `research-hub/projects/registration-simulation/`
 
-Status: Phase 0 done (simulator `src/regsim/`, metrics, tool checks).
+Status: Phase 0 and 0b done; reports in `report/`.
 
 ```bash
 conda run -n registration-simulation python -m pytest -q tests

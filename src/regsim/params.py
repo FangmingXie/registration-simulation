@@ -29,6 +29,7 @@ DEFAULTS = dict(
     INVIVO_AXIAL_SD_UM_AT_SURFACE=3.0,  # GUESS (pre-plan: axial 3-5 um, worse with depth)
     INVIVO_AXIAL_SD_SLOPE_PER_UM=0.004,  # GUESS: axial sd grows 3 -> 5 um over 500 um depth
     STACK_DETECTION_PROB=0.8,          # GUESS: structural-stack detection of GCaMP cells
+    REPORTER_INVIVO_DETECTION_PROB=0.95,  # GUESS: static red reporter is bright; detection near complete
     # ---- ex vivo section / slab ----
     SECTION_THICKNESS_UM=15.0,         # Bugeon et al. 2022 used 15 um sections
     SECTION_Z_OFFSET_UM=0.0,           # section centre relative to the first functional plane
@@ -65,6 +66,7 @@ NOISELESS = dict(
     SOMA_OFFSET_SD_UM=0.0, INVIVO_DETECTION_PROB=1.0, INVIVO_LATERAL_SD_UM=0.0, INVIVO_AXIAL_SD_UM_AT_SURFACE=0.0,
     INVIVO_AXIAL_SD_SLOPE_PER_UM=0.0, STACK_DETECTION_PROB=1.0, DAPI_MISS_PROB=0.0, EXVIVO_CENTROID_SD_UM=0.0,
     GCAMP_CALL_SENSITIVITY=1.0, GCAMP_CALL_FP_RATE=0.0, REPORTER_CALL_SENSITIVITY=1.0,
+    REPORTER_INVIVO_DETECTION_PROB=1.0,
     SMOOTH_DEFORM_RMS_UM=0.0, VESSEL_DEFORM_AMPLITUDE_UM=0.0,
 )
 

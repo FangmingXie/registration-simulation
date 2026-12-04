@@ -11,13 +11,14 @@ def _in_fov(df, cfg, xcol, ycol):
     return (df[xcol].abs() < h) & (df[ycol].abs() < h)
 
 
-def observe_invivo_planes(rng, cells, cfg) -> pd.DataFrame:
-    """2D GCaMP soma centroids in each functional plane."""
+def observe_invivo_planes(rng, cells, cfg, marker='gcamp') -> pd.DataFrame:
+    """2D soma centroids in each functional plane, for the GCaMP channel or the static reporter channel."""
+    detection_prob = dict(gcamp=cfg['INVIVO_DETECTION_PROB'], reporter=cfg['REPORTER_INVIVO_DETECTION_PROB'])[marker]
     rows = []
     for k, zp in enumerate(cfg['PLANE_DEPTHS_UM']):
-        sel = cells[cells.gcamp & _in_fov(cells, cfg, 'soma_x', 'soma_y')
+        sel = cells[cells[marker] & _in_fov(cells, cfg, 'soma_x', 'soma_y')
                     & ((cells.soma_z - zp).abs() < cfg['PLANE_DETECT_HALFWIDTH_UM'])]
-        sel = sel[rng.random(len(sel)) < cfg['INVIVO_DETECTION_PROB']]
+        sel = sel[rng.random(len(sel)) < detection_prob]
         noise = rng.normal(0, cfg['INVIVO_LATERAL_SD_UM'], (len(sel), 2))
         rows.append(pd.DataFrame(dict(plane=k, z_plane_um=zp, x=sel.soma_x.values + noise[:, 0],
                                       y=sel.soma_y.values + noise[:, 1], cell_id=sel.cell_id.values)))

@@ -102,3 +102,17 @@ def test_render_centroids_2d_and_3d():
     cents3 = label_centroids(lab3)
     err3 = [np.linalg.norm(cents3[k + 1] - c3[k]) for k in np.flatnonzero(iso3)]
     assert max(err3) < 0.5
+
+
+def test_residual_none_is_identity_and_small_moves_points():
+    from regsim.experiment import apply_residual
+    xy = np.random.default_rng(SEED).uniform(-250, 250, (50, 2))
+    assert np.allclose(apply_residual(xy, 'none', np.random.default_rng(1)), xy)
+    moved = np.linalg.norm(apply_residual(xy, 'small', np.random.default_rng(1)) - xy, axis=1)
+    assert 0 < moved.min() and moved.max() < 5 + 0.01 * 360 + np.deg2rad(1) * 360
+
+
+def test_invivo_reporter_channel_only_reporter_cells():
+    ds = simulate_dataset(default_config(REPORTER_FRACTION_OF_NEURONS=0.2), SEED)
+    rep = ds['cells'].set_index('cell_id').loc[ds['invivo_reporter'].cell_id]
+    assert len(rep) > 0 and rep.reporter.all()

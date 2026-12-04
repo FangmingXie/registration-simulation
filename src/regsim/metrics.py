@@ -2,6 +2,7 @@
 
 precision: of the matches called, the fraction correct (the error rate, not re-identification coverage).
 recall: of in vivo observations whose cell is among the ex vivo candidates, the fraction correctly matched.
+recall_all: of all in vivo observations, the fraction correctly matched (counts readout and cut losses too).
 """
 import numpy as np
 
@@ -19,6 +20,7 @@ def score_matches(ia, ib, a_cell_ids, b_cell_ids, fov_area_mm2) -> dict:
                 n_correct=n_correct,
                 precision=n_correct / n_called if n_called else np.nan,
                 recall=n_correct / n_matchable if n_matchable else np.nan,
+                recall_all=n_correct / len(a_cell_ids) if len(a_cell_ids) else np.nan,
                 yield_per_mm2=n_correct / fov_area_mm2)
 
 

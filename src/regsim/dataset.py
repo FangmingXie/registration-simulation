@@ -9,18 +9,20 @@ from .geometry import pose_from_config
 from .observe import observe_exvivo, observe_invivo_planes, observe_invivo_stack
 from .tissue import simulate_tissue
 
-TABLES = ('cells', 'invivo_planes', 'invivo_stack', 'exvivo')
+TABLES = ('cells', 'invivo_planes', 'invivo_reporter', 'invivo_stack', 'exvivo')
 
 
 def simulate_dataset(cfg, seed) -> dict:
     """Independent random streams per component, so changing e.g. the deformation leaves the tissue unchanged."""
-    keys = ('tissue', 'planes', 'stack', 'cut', 'smooth', 'vessel', 'noise')
+    # appending keys keeps earlier streams unchanged (SeedSequence children are indexed)
+    keys = ('tissue', 'planes', 'stack', 'cut', 'smooth', 'vessel', 'noise', 'reporter')
     rng = {k: np.random.default_rng(s) for k, s in zip(keys, np.random.SeedSequence(seed).spawn(len(keys)))}
     pose = pose_from_config(cfg)
     cells = simulate_tissue(rng['tissue'], cfg)
     return dict(
         cells=cells,
         invivo_planes=observe_invivo_planes(rng['planes'], cells, cfg),
+        invivo_reporter=observe_invivo_planes(rng['reporter'], cells, cfg, marker='reporter'),
         invivo_stack=observe_invivo_stack(rng['stack'], cells, cfg),
         exvivo=observe_exvivo(rng, cells, cfg, pose),
         meta=dict(seed=int(seed), config=cfg, pose={k: np.asarray(v).tolist() for k, v in pose.items()}),
