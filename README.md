@@ -14,6 +14,13 @@ Key questions (details in the pre-plan):
 - Thin sections or a thick slab?
 
 - Pre-plan: [`plan/00.preplan.md`](plan/00.preplan.md)
+- Executable plan: [`plan/01.executable_plan.md`](plan/01.executable_plan.md); Phase 0 report:
+  [`report/01.phase0_report.md`](report/01.phase0_report.md)
 - Hub page (ideas, literature, log): `research-hub/projects/registration-simulation/`
 
-Status: planning. No code yet.
+Status: Phase 0 done (simulator `src/regsim/`, metrics, tool checks).
+
+```bash
+conda run -n registration-simulation python -m pytest -q tests
+cd scripts && conda run -n registration-simulation python 00.tool_checks.py && conda run -n registration-simulation python 01.simulate_example.py
+```
