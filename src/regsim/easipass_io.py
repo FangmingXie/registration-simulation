@@ -14,14 +14,20 @@ Frames and conventions (verified against EASI-PASS commit 9223ee8):
 Every rendered label maps back to a `cell_id` through `labels.csv`; methods never see it.
 """
 import json
+import os
+import subprocess
+import sys
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 import tifffile
 
-from .geometry import invivo_to_section
-from .render import render_intensity, render_labels_2d, render_labels_3d
+from .render import label_centroids, render_intensity, render_labels_2d, render_labels_3d
+from .somaprint_adapter import likelihood_ratio
+
+EASIPASS_ROOT = Path(__file__).resolve().parents[2] / 'local_data' / 'ext' / 'easi-pass'
+METHODS = ('iou', 'somaprint_confident', 'somaprint_all')
 
 ROLES = ('slab', 'thin_native', 'thin_swap')
 SAMPLE = 'sim'
@@ -146,6 +152,18 @@ def _landmark_candidates(ds, cfg, wcfg, pose, role):
                              y_um=cells.soma_y.values + h, z_um=cells.soma_z.values - z0))
 
 
+def _plane_truth_in_volume(ds, cfg, wcfg, pose, role, plane):
+    """True position of each plane cell in the volume frame (um); NaN if the cell is not in the other tissue."""
+    if role == 'thin_swap':
+        c = ds['cells'].set_index('cell_id').loc[plane.cell_id]
+        z0 = cfg['PLANE_DEPTHS_UM'][0] - wcfg['STACK_HALF_DEPTH_UM']
+        h = cfg['FOV_UM'] / 2
+        return np.column_stack([c.soma_x.values + h, c.soma_y.values + h, c.soma_z.values - z0])
+    ex = ds['exvivo'].set_index('cell_id').reindex(plane.cell_id)
+    half, thick = _exvivo_extent(cfg, pose)
+    return _exvivo_to_volume_um(ex.u, ex.v, ex.w, half, thick)
+
+
 def _farthest_point_sample(xy, n, rng):
     if len(xy) < n:
         raise ValueError(f"Only {len(xy)} landmark candidates (reporter cells in both images); {n} requested")
@@ -212,6 +230,7 @@ def build_role(ds, role, wcfg) -> dict:
         plane = _invivo_plane_points(ds, cfg, wcfg)
         volume = _exvivo_volume_points(ds, cfg, wcfg, pose)
         plane_px = wcfg['TWOP_PIXEL_UM']
+    plane[['true_x_um', 'true_y_um', 'true_z_um']] = _plane_truth_in_volume(ds, cfg, wcfg, pose, role, plane)
     return dict(role=role, plane=plane, volume=volume, plane_px_um=plane_px,
                 voxel_um=tuple(wcfg['VOLUME_VOXEL_UM'][role]),
                 plane_shape=_plane_shape(role, cfg, wcfg, pose), volume_shape=_volume_shape(role, cfg, wcfg, pose),
@@ -276,6 +295,7 @@ def run_paths(run_dir) -> dict:
         landmarks=out / '2P' / 'registered' / f'plane0_to_HCR{int(HCR_ROUND)}_landmarks.csv',
         labels=Path(run_dir) / 'labels.csv',
         landmarks_truth=Path(run_dir) / 'landmarks_truth.csv',
+        log=Path(run_dir) / 'easipass.log',
         run_meta=Path(run_dir) / 'run_meta.json',
         aligned_csv=out / 'MERGED' / 'aligned_masks' / f'twop_plane0_to_HCR{HCR_ROUND}.csv',
         aligned_3d=out / '2P' / 'registered' / 'twop_plane0_aligned_3d.tiff',
@@ -307,8 +327,10 @@ def write_run(ds, role, run_dir, wcfg, seed, registration_overrides=None) -> dic
                             5: lm.x_um, 6: lm.y_um, 7: lm.z_um})
     bigwarp.to_csv(paths['landmarks'], header=False, index=False)
 
-    labels = pd.concat([pd.DataFrame(dict(image='plane', label=np.arange(1, len(b['plane']) + 1),
-                                          cell_id=b['plane'].cell_id.values)),
+    pl = b['plane']
+    labels = pd.concat([pd.DataFrame(dict(image='plane', label=np.arange(1, len(pl) + 1), cell_id=pl.cell_id.values,
+                                          true_x_um=pl.true_x_um.values, true_y_um=pl.true_y_um.values,
+                                          true_z_um=pl.true_z_um.values)),
                         pd.DataFrame(dict(image='volume', label=np.arange(1, len(b['volume']) + 1),
                                           cell_id=b['volume'].cell_id.values))])
     labels.to_csv(paths['labels'], index=False)
@@ -321,3 +343,105 @@ def write_run(ds, role, run_dir, wcfg, seed, registration_overrides=None) -> dic
                     n_landmark_candidates=len(b['candidates']), registration_overrides=registration_overrides or {})
     paths['run_meta'].write_text(json.dumps(run_meta, indent=2))
     return b
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Running EASI-PASS and reading its output
+# ---------------------------------------------------------------------------------------------------------------
+
+def run_easipass(run_dir, timeout_s, n_threads=1):
+    """Run master_pipeline.py on a written run directory; output goes to easipass.log.
+
+    One prompt always fires (2P segmentation review) and needs a line on stdin; `yes n` answers it, and would also
+    decline an overwrite prompt, which cannot fire in a fresh run directory.
+    """
+    paths = run_paths(run_dir)
+    env = dict(os.environ, **{k: str(n_threads) for k in ('OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'NUMBA_NUM_THREADS',
+                                                           'OPENBLAS_NUM_THREADS')})
+    cmd = f"yes n | '{sys.executable}' -u master_pipeline.py --manifest '{paths['manifest']}'"
+    with open(paths['log'], 'w') as log:
+        proc = subprocess.run(['bash', '-c', cmd], cwd=EASIPASS_ROOT, env=env, stdout=log, stderr=subprocess.STDOUT,
+                              timeout=timeout_s)
+    if proc.returncode != 0:
+        raise RuntimeError(f"EASI-PASS failed (exit {proc.returncode}); see {paths['log']}")
+    for k in ('aligned_csv', 'aligned_3d', 'registration_npz'):
+        if not paths[k].exists():
+            raise FileNotFoundError(f"EASI-PASS finished but {paths[k]} is missing; see {paths['log']}")
+
+
+def read_run(run_dir):
+    """Per plane cell: the IoU and Soma-print calls mapped to cell_ids, and the registration error.
+
+    Returns (cells DataFrame, qc dict). The LR is recomputed from the CSV's best/second scores with the port's
+    formula; the CSV does not hold every scored cell, so it can differ slightly from the port's own gate
+    (`lr_flag_mismatch` counts the cells where it does). Calls use the port's own `somaprint_confident`.
+    """
+    from easipass import somaprint as sp
+
+    paths = run_paths(run_dir)
+    meta = json.loads(paths['run_meta'].read_text())
+    labels = pd.read_csv(paths['labels'])
+    plane = labels[labels.image == 'plane'].set_index('label')
+    vol_ids = labels[labels.image == 'volume'].set_index('label').cell_id
+
+    csv = pd.read_csv(paths['aligned_csv'])
+    first = csv.groupby('mask1').first()
+    best = csv[csv.is_best_match].set_index('mask1').mask2
+    out = pd.DataFrame(index=plane.index)
+    out['cell_id'] = plane.cell_id
+    out['matchable'] = plane.cell_id.isin(vol_ids.values)
+    out['iou_label'] = best.reindex(out.index)
+    for c in ('somaprint_hcr_label', 'somaprint_best_score', 'somaprint_second_score', 'somaprint_confident'):
+        out[c] = first[c].reindex(out.index)
+    out['somaprint_confident'] = out.somaprint_confident.fillna(False).astype(bool)
+    scored = out.somaprint_best_score.notna().values
+    lr = np.full(len(out), np.nan)
+    lr[scored] = likelihood_ratio(out.somaprint_best_score.values[scored], out.somaprint_second_score.values[scored],
+                                  sp.DEFAULTS['min_cells_for_gmm'])
+    out['lr'] = lr
+    for m, col in (('iou', 'iou_label'), ('somaprint_all', 'somaprint_hcr_label')):
+        lab = out[col]
+        out[f'{m}_cell'] = vol_ids.reindex(lab.where(lab > 0)).values
+        out[f'{m}_correct'] = out[f'{m}_cell'] == out.cell_id
+    out['somaprint_confident_correct'] = out.somaprint_all_correct & out.somaprint_confident
+
+    # registration error: centroid of each 2P label as placed in the volume vs its true position
+    aligned = tifffile.imread(paths['aligned_3d'])
+    vx, vy, vz = meta['voxel_um']
+    cents = label_centroids(aligned)
+    xyz = np.full((len(out), 3), np.nan)
+    for k, lab in enumerate(out.index):
+        if lab in cents:
+            z, y, x = cents[lab]
+            xyz[k] = (x * vx, y * vy, z * vz)
+    true = plane[['true_x_um', 'true_y_um', 'true_z_um']].values
+    out['reg_err_lateral_um'] = np.linalg.norm(xyz[:, :2] - true[:, :2], axis=1)
+    out['reg_err_axial_um'] = xyz[:, 2] - true[:, 2]
+
+    npz = np.load(paths['registration_npz'])
+    qc = {k: float(npz[k]) for k in ('iou_baseline', 'iou_global', 'iou_affine_pass1', 'iou_local_final',
+                                     'global_dx', 'global_dy', 'global_dz')}
+    flag = (lr < sp.DEFAULTS['lr_threshold']) & out.somaprint_all_cell.notna().values
+    qc['lr_flag_mismatch'] = int((flag != out.somaprint_confident.values).sum())
+    qc['n_placed_in_volume'] = int(np.isfinite(xyz[:, 0]).sum())
+    return out.reset_index(names='label'), qc
+
+
+def score_run(cells, fov_area_mm2) -> list:
+    """One row per method, with the Phase 0b metrics (see metrics.py for definitions)."""
+    rows = []
+    n_a, n_matchable = len(cells), int(cells.matchable.sum())
+    for m in METHODS:
+        if m == 'somaprint_confident':
+            called = cells.somaprint_confident & cells.somaprint_all_cell.notna()
+            correct = cells.somaprint_confident_correct
+        else:
+            called = cells[f'{m}_cell'].notna()
+            correct = cells[f'{m}_correct']
+        n_called, n_correct = int(called.sum()), int((called & correct).sum())
+        rows.append(dict(method=m, n_a=n_a, n_matchable=n_matchable, n_called=n_called, n_correct=n_correct,
+                         precision=n_correct / n_called if n_called else np.nan,
+                         recall=n_correct / n_matchable if n_matchable else np.nan,
+                         recall_all=n_correct / n_a if n_a else np.nan,
+                         yield_per_mm2=n_correct / fov_area_mm2))
+    return rows
