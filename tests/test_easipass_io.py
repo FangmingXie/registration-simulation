@@ -119,6 +119,9 @@ def test_easipass_accepts_files(role, tmp_path):
     _validate_user_masks(tifffile.imread(paths['twop_masks']), tifffile.imread(paths['twop_image']).shape,
                          paths['twop_masks'], '2P')
 
+    for k in ('hcr_masks', 'twop_masks'):  # labels 1..n, none empty (EASI-PASS aborts on an empty mask)
+        m = tifffile.imread(paths[k])
+        assert len(np.unique(m)) - 1 == m.max()
     lm = load_landmarks(paths['landmarks'], res)
     assert len(lm) == N_LANDMARKS
     assert np.allclose(lm['hcr_z_px'] * res[2], b['landmarks'].z_um)

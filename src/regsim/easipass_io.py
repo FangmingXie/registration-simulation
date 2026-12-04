@@ -237,8 +237,18 @@ def build_role(ds, role, wcfg) -> dict:
                 candidates=_landmark_candidates(ds, cfg, wcfg, pose, role))
 
 
+def _drop_empty(labels, table):
+    """Remove labels with no pixels (outside the image, or fully covered by later cells) and renumber 1..n, so
+    label k+1 is row k of the returned table. EASI-PASS aborts on a mask with zero pixels."""
+    counts = np.bincount(labels.ravel(), minlength=len(table) + 1)[1:]
+    keep = counts > 0
+    remap = np.zeros(len(table) + 1, np.uint32)
+    remap[1:][keep] = np.arange(1, keep.sum() + 1)
+    return remap[labels].astype(np.uint16), table[keep].reset_index(drop=True)
+
+
 def render_role(b) -> dict:
-    """Label and intensity images. Label k+1 = row k of the point table; points outside the image are dropped."""
+    """Label images and the matching point tables. Label k+1 = row k; cells with no rendered pixels are dropped."""
     p, v = b['plane'], b['volume']
     if len(p) > MAX_UINT16_LABELS or len(v) > MAX_UINT16_LABELS:
         raise ValueError(f"EASI-PASS stores masks as uint16: {len(p)} plane / {len(v)} volume cells exceed "
@@ -248,7 +258,9 @@ def render_role(b) -> dict:
     cen = np.column_stack([v.z_um / vz, v.y_um / vy, v.x_um / vx])
     rad = np.column_stack([v.r_um / vz, v.r_um / vy, v.r_um / vx])
     vol_lab = render_labels_3d(cen, rad, b['volume_shape'])
-    return dict(plane_labels=plane_lab.astype(np.uint16), volume_labels=vol_lab.astype(np.uint16))
+    plane_lab, p = _drop_empty(plane_lab, p)
+    vol_lab, v = _drop_empty(vol_lab, v)
+    return dict(plane_labels=plane_lab, volume_labels=vol_lab, plane=p, volume=v)
 
 
 def _write_hcr_tiff(path, vol_zyx, voxel_um):
