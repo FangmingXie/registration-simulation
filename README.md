@@ -1,13 +1,14 @@
 # registration-simulation
 
-Simulations to decide how to match the same cells between in vivo two-photon imaging (GCaMP) and ex vivo tissue
-(thin sections or thick expanded slabs, DAPI + a GCaMP readout + FISH), before committing to a wet-lab design.
+Central question: **can we align the same GCaMP signals ex vivo and in vivo?** Simulations decide how to match each in vivo
+two-photon GCaMP cell to its ex vivo GCaMP readout (mRNA probe or antibody; thin sections or thick expanded slabs, with
+DAPI and FISH), before committing to a wet-lab design.
 
 Key questions (details in the pre-plan):
 - How parallel must the cut be?
 - How good must the starting pose be?
 - Dense or sparse labelling under local tissue deformation?
-- What does an ex vivo GCaMP readout buy?
+- How good must the ex vivo GCaMP readout be?
 - Are per-cell match confidences calibrated?
 - Which QC metrics predict errors?
 - Thin sections or a thick slab?
