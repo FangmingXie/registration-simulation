@@ -38,6 +38,7 @@ CROSS = list(itertools.product([3.0, 7.0], [10.0, 30.0]))     # (tilt, z offset)
 MIN_LANDMARKS = 6                  # EASI-PASS's quadratic depth-surface fit needs >= 6 points
 N_WORKERS = 24                     # each slab run: ~10 GB RAM + ~3 GB of files in WORK_DIR (RAM)
 N_THREADS = 4
+WORK_GB_PER_RUN = 4.0               # slab run files in WORK_DIR ~3 GB; /dev/shm is shared with other users
 TIMEOUT_S = 2 * 3600
 PRECISION_TARGET = 0.95
 
@@ -147,6 +148,10 @@ def main():
     conds = conditions()
     jobs = [(c, s) for c in conds for s in SEEDS]
     print(f"{len(conds)} conditions x {len(SEEDS)} seeds = {len(jobs)} runs on {N_WORKERS} workers", flush=True)
+    free_gb = shutil.disk_usage(WORK_DIR.parent).free / 1e9
+    if free_gb < N_WORKERS * WORK_GB_PER_RUN:
+        raise RuntimeError(f"{WORK_DIR.parent} has {free_gb:.0f} GB free; {N_WORKERS} workers need "
+                           f"~{N_WORKERS * WORK_GB_PER_RUN:.0f} GB. Lower N_WORKERS or free space.")
     write_json(dict(seeds=SEEDS, fov_um=FOV_UM, variants=VARIANTS, tilt_sweep_deg=TILT_SWEEP_DEG,
                     z_sweep_um=Z_SWEEP_UM, cross=CROSS, n_threads=N_THREADS, writer=writer_config(),
                     config=default_config()), CONFIG_JSON)
