@@ -36,7 +36,7 @@ TILT_SWEEP_DEG = [0.0, 0.33, 1.0, 2.0, 3.0, 5.0, 7.0, 10.0]   # at z offset 0; 0
 Z_SWEEP_UM = [5.0, 10.0, 20.0, 30.0]                          # at tilt 0 (0 is in the tilt sweep)
 CROSS = list(itertools.product([3.0, 7.0], [10.0, 30.0]))     # (tilt, z offset)
 MIN_LANDMARKS = 6                  # EASI-PASS's quadratic depth-surface fit needs >= 6 points
-N_WORKERS = 24                     # each slab run: ~10 GB RAM + ~3 GB of files in WORK_DIR (RAM)
+N_WORKERS = 4                      # shared machine: keep a light footprint (each slab run: ~10 GB RAM, ~1 GB in WORK_DIR)
 N_THREADS = 4
 WORK_GB_PER_RUN = 4.0               # slab run files in WORK_DIR ~3 GB; /dev/shm is shared with other users
 TIMEOUT_S = 2 * 3600
