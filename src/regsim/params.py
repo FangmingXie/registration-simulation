@@ -60,11 +60,15 @@ DEFAULTS = dict(
     GCAMP_CALL_FP_RATE=0.02,           # GUESS (mRNA set)
     REPORTER_CALL_SENSITIVITY=0.95,    # GUESS
     # ---- local deformation (in the ex vivo frame, after scaling) ----
-    # No paper reports it in um. Our estimate from the EASI-PASS JS078 demo (one dataset, expanded slab): the
-    # pipeline's fitted correction field after removing its best affine has a lateral RMS of 5.7 um pre-expansion
-    # (median 3.9, p95 11.7 um); its 18 manual landmarks deviate from their best 2D affine by 12 um RMS (includes
-    # click error). Estimates of the pipeline, not ground truth. See `plan/oldplan/03.full_easipass_plan.md`.
-    SMOOTH_DEFORM_RMS_UM=5.0,
+    # No paper reports it in um. Our measurement (report/04.trufact_examples_report.md): TRU-FACT example dataset of
+    # Wang et al. 2026 Fig. 2 (bioRxiv 10.64898/2026.04.28.719500; 2P window, M1, 704 in vivo / 979 ex vivo cells),
+    # matched with the EASI-PASS Soma-print port (628 confident pairs; the paper reports 621). Residual after the global
+    # affine: 2.5 um RMS, mostly uncorrelated centroid scatter. A simulated counterpart at the same densities,
+    # measured the same way, reproduces the residual RMS, its short-range autocorrelation and the score distribution
+    # at 1.5-2.0 um smooth RMS (100 um length) -> 2.0 um. One curated dataset, so a best case.
+    # Earlier estimate, EASI-PASS JS078 demo (expanded slab): the pipeline's correction field after its best affine has
+    # 5.7 um RMS pre-expansion (`plan/oldplan/03.full_easipass_plan.md`, A2); it includes the pipeline's own fit error.
+    SMOOTH_DEFORM_RMS_UM=2.0,
     # Same demo field: autocorrelation falls to 0.5 at ~160 um (this field's 0.5 point is at ~0.83 x length here, so
     # length ~190 um). Its finest tiles are ~33 um, so shorter scales are not resolved. 100 um is kept as the harsher
     # default. # GUESS
